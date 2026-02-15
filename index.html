@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Classic Games Arcade</title>
+<title>Classic Arcade</title>
 <style>
 body {
     margin: 0;
@@ -20,15 +20,15 @@ h1 {
     display: flex;
     justify-content: center;
     gap: 40px;
-    margin-top: 40px;
+    margin-top: 60px;
 }
 
 .game-btn {
     cursor: pointer;
     padding: 20px;
     border: 2px solid white;
-    width: 150px;
-    transition: 0.2s;
+    width: 160px;
+    font-weight: bold;
 }
 
 .game-btn:hover {
@@ -36,16 +36,12 @@ h1 {
     color: black;
 }
 
-canvas {
-    background: black;
-    display: none;
-    margin: auto;
-}
-
 iframe {
     display: none;
-    margin: auto;
+    margin: 20px auto;
     border: none;
+    width: 960px;
+    height: 600px;
 }
 
 .back {
@@ -57,136 +53,50 @@ iframe {
 </head>
 <body>
 
-<h1>Classic Games Arcade</h1>
+<h1>Classic Arcade</h1>
 
 <div class="menu" id="menu">
-    <div class="game-btn" onclick="startGame('pacman')" style="color:yellow;">PAC-MAN</div>
-    <div class="game-btn" onclick="startGame('pong')" style="color:white;">PONG</div>
-    <div class="game-btn" onclick="startGame('tetris')" style="color:cyan;">TETRIS</div>
-    <div class="game-btn" onclick="startGame('doom')" style="color:red;">DOOM</div>
+    <div class="game-btn" style="color:yellow;" onclick="loadGame('pacman')">PAC-MAN</div>
+    <div class="game-btn" style="color:white;" onclick="loadGame('pong')">PONG</div>
+    <div class="game-btn" style="color:cyan;" onclick="loadGame('tetris')">TETRIS</div>
+    <div class="game-btn" style="color:red;" onclick="loadGame('doom')">DOOM</div>
 </div>
 
-<canvas id="gameCanvas" width="600" height="400"></canvas>
-<iframe id="doomFrame" width="960" height="600" src="https://dos.zone/doom-dec-1993/"></iframe>
-<div class="back" id="backBtn" onclick="goBack()">← Back to Menu</div>
+<iframe id="gameFrame"></iframe>
+<div class="back" id="backBtn" onclick="goBack()">← Back</div>
 
 <script>
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
 const menu = document.getElementById("menu");
-const doomFrame = document.getElementById("doomFrame");
+const frame = document.getElementById("gameFrame");
 const backBtn = document.getElementById("backBtn");
 
-let currentGame = null;
-
-function startGame(game) {
-    currentGame = game;
+function loadGame(game) {
     menu.style.display = "none";
+    frame.style.display = "block";
     backBtn.style.display = "block";
 
+    if (game === "pacman") {
+        frame.src = "https://www.google.com/logos/2010/pacman10-i.html";
+    }
+
+    if (game === "pong") {
+        frame.src = "https://funhtml5games.com/pong/";
+    }
+
+    if (game === "tetris") {
+        frame.src = "https://tetris.com/play-tetris";
+    }
+
     if (game === "doom") {
-        doomFrame.style.display = "block";
-    } else {
-        canvas.style.display = "block";
-        if (game === "pong") startPong();
-        if (game === "tetris") startTetris();
-        if (game === "pacman") startPacman();
+        frame.src = "https://dos.zone/doom-dec-1993/";
     }
 }
 
 function goBack() {
-    location.reload();
-}
-
-/* ---------------- PONG ---------------- */
-function startPong() {
-    let paddleHeight = 80;
-    let paddleWidth = 10;
-    let playerY = 160;
-    let aiY = 160;
-    let ballX = 300;
-    let ballY = 200;
-    let ballVX = 4;
-    let ballVY = 4;
-
-    document.onmousemove = e => {
-        playerY = e.clientY - canvas.offsetTop - paddleHeight/2;
-    };
-
-    function loop() {
-        ctx.clearRect(0,0,600,400);
-        ctx.fillStyle = "white";
-        ctx.fillRect(10, playerY, paddleWidth, paddleHeight);
-        ctx.fillRect(580, aiY, paddleWidth, paddleHeight);
-
-        ctx.fillRect(ballX, ballY, 10, 10);
-
-        ballX += ballVX;
-        ballY += ballVY;
-
-        if (ballY <= 0 || ballY >= 390) ballVY *= -1;
-        if (ballX <= 20 && ballY > playerY && ballY < playerY+paddleHeight) ballVX *= -1;
-        if (ballX >= 570 && ballY > aiY && ballY < aiY+paddleHeight) ballVX *= -1;
-
-        aiY += (ballY - (aiY + paddleHeight/2)) * 0.05;
-
-        requestAnimationFrame(loop);
-    }
-    loop();
-}
-
-/* ---------------- TETRIS ---------------- */
-function startTetris() {
-    const blockSize = 20;
-    const cols = 10;
-    const rows = 20;
-    let board = Array.from({length: rows}, () => Array(cols).fill(0));
-    let piece = {x: 4, y: 0, shape:[[1,1,1],[0,1,0]]};
-
-    function draw() {
-        ctx.clearRect(0,0,600,400);
-        ctx.fillStyle="cyan";
-        board.forEach((row,y)=>{
-            row.forEach((val,x)=>{
-                if(val) ctx.fillRect(x*blockSize,y*blockSize,blockSize,blockSize);
-            });
-        });
-        piece.shape.forEach((row,y)=>{
-            row.forEach((val,x)=>{
-                if(val) ctx.fillRect((piece.x+x)*blockSize,(piece.y+y)*blockSize,blockSize,blockSize);
-            });
-        });
-    }
-
-    function update(){
-        piece.y++;
-        if(piece.y>18) piece.y=0;
-        draw();
-    }
-    setInterval(update,500);
-}
-
-/* ---------------- PACMAN ---------------- */
-function startPacman() {
-    let x=300,y=200,angle=0;
-
-    document.onkeydown = e=>{
-        if(e.key==="ArrowRight") x+=10;
-        if(e.key==="ArrowLeft") x-=10;
-        if(e.key==="ArrowUp") y-=10;
-        if(e.key==="ArrowDown") y+=10;
-    };
-
-    function loop(){
-        ctx.clearRect(0,0,600,400);
-        ctx.fillStyle="yellow";
-        ctx.beginPath();
-        ctx.arc(x,y,20,0.2*Math.PI,1.8*Math.PI);
-        ctx.lineTo(x,y);
-        ctx.fill();
-        requestAnimationFrame(loop);
-    }
-    loop();
+    frame.src = "";
+    frame.style.display = "none";
+    backBtn.style.display = "none";
+    menu.style.display = "flex";
 }
 </script>
 
